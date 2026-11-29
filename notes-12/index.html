@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability Lab · AI 501 Notes 12</title>
+<meta name="description" content="Interactive companion to AI 501 Revision Notes 12: relative frequency, Bayes' rule, binomial and Poisson pmfs, densities and CDFs, sample means, entropy and KL divergence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+/* Layout: a printed-textbook reading column; each section = recap, live figure, what to notice, check yourself. */
+:root{
+  --bg:#fbfaf7; --paper:#ffffff; --ink:#1c2128; --muted:#5a6370; --rule:#e2e0d9; --soft:#f3f2ed;
+  --accent:#1f4e8c; --accent-soft:#e8eef7; --trail:#d4500f; --good:#2a7a4a; --bad:#bf2f2a; --gold:#a8740c;
+  --bar:#9dbbe0; --trail-soft:#f6d9c6;
+  --serif:"Source Serif 4", "Latin Modern Roman", Georgia, serif;
+  --sans:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --num:"KaTeX_Main", "Latin Modern Roman", "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14171c; --paper:#1b1f26; --ink:#e6e8eb; --muted:#9aa3ae; --rule:#2d333c; --soft:#20252d;
+  --accent:#8db4ea; --accent-soft:#1f2a3a; --trail:#ff8a50; --good:#6cc48f; --bad:#ff7a70; --gold:#e0b44c;
+  --bar:#3d5f8f; --trail-soft:#5a3421; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#14171c; --paper:#1b1f26; --ink:#e6e8eb; --muted:#9aa3ae; --rule:#2d333c; --soft:#20252d;
+  --accent:#8db4ea; --accent-soft:#1f2a3a; --trail:#ff8a50; --good:#6cc48f; --bad:#ff7a70; --gold:#e0b44c;
+  --bar:#3d5f8f; --trail-soft:#5a3421; color-scheme:dark;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.katex{text-transform:none;letter-spacing:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.6;
+  padding:40px max(16px,env(safe-area-inset-right,0px)) 80px max(16px,env(safe-area-inset-left,0px))}
+.col{max-width:820px;margin:0 auto}
+header{border-bottom:1px solid var(--rule);padding-bottom:28px;margin-bottom:12px}
+.kicker{font-family:var(--sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font-size:clamp(32px,5.4vw,46px);line-height:1.1;margin:10px 0 14px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(24px,3.6vw,30px);line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+h3{font-family:var(--sans);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+p{margin:0 0 12px}
+.lede{font-size:20px;color:var(--muted);max-width:62ch}
+.example{margin-top:18px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;font-size:16px}
+.example p:last-child{margin-bottom:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav.toc a{font-family:var(--sans);font-size:14px;color:var(--accent);text-decoration:none;border:1px solid var(--rule);background:var(--paper);padding:5px 12px;border-radius:999px}
+nav.toc a:hover{border-color:var(--accent)}
+section{padding:44px 0 8px;border-bottom:1px solid var(--rule)}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sec-no{font-family:var(--sans);font-weight:600;color:var(--accent);font-size:15px}
+.where{font-family:var(--sans);font-size:13px;color:var(--muted);margin-left:auto}
+.recap{background:var(--accent-soft);border-radius:8px;padding:14px 18px;margin:0 0 18px}
+.recap p:last-child{margin-bottom:0}
+.try{font-family:var(--sans);font-size:15px;color:var(--muted);margin:0}
+.try b{color:var(--ink);font-weight:600}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.recap .katex-display{margin:.6em 0}
+.figure{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.plot{position:relative;min-width:0}
+.plot canvas{display:block;width:100%;touch-action:none;border-radius:4px}
+.plot .xl{position:absolute;right:14px;bottom:4px;font-size:15px;color:var(--muted);pointer-events:none}
+.plot .yl{position:absolute;left:6px;top:2px;font-size:15px;color:var(--muted);pointer-events:none}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 22px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctl label{font-family:var(--sans);font-size:14px;color:var(--muted);display:block}
+.ctl label output{float:right;font-family:var(--num);font-size:16px;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row .lab{font-family:var(--sans);font-size:13px;color:var(--muted);margin-right:2px}
+button,.chip{font-family:var(--sans);font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:600}
+button:hover,.chip:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--trail);outline-offset:2px}
+.check{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:14px}
+.readout{background:var(--soft);border-radius:6px;padding:10px 14px;font-size:17px;overflow-x:auto;min-height:3em}
+.readout .katex-display{margin:.2em 0}
+.notice{margin:18px 0 0}
+.notice ul{margin:6px 0 0;padding-left:1.2em}
+.notice li{margin:4px 0}
+.take{margin:14px 0 0;border-left:3px solid var(--accent);padding:2px 0 2px 14px}
+details{margin:14px 0 26px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:10px 16px}
+summary{cursor:pointer;font-family:var(--sans);font-size:15px;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:8px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 18px;font-family:var(--sans);font-size:14px}
+.legend b{font-family:var(--num);font-size:16px;font-weight:400;float:right}
+.sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:7px;border:1px solid var(--rule)}
+.stackcap{font-family:var(--sans);font-size:14px;color:var(--muted);margin-bottom:4px}
+.stack{display:flex;height:34px;border-radius:5px;overflow:hidden;border:1px solid var(--rule);font-family:var(--sans);font-size:13px;font-weight:600}
+.stack span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;min-width:0;color:#fff}
+.sliders2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 26px}
+.sliders2 h3{margin-bottom:4px}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.cap{font-family:var(--sans);font-size:13px;color:var(--muted)}
+footer{padding-top:28px;font-size:15px;color:var(--muted)}
+@media (max-width:640px){body{font-size:17px}.where{margin-left:0}.sliders2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="col">
+<header>
+  <div class="kicker">AI 501 · Mathematics for AI · Revision Notes 12 companion</div>
+  <h1>Probability Lab</h1>
+  <p class="lede">Six live figures that go with the notes. Change a slider and watch the probabilities respond. Each section has a short recap, the figure, what to notice, and one question to check yourself.</p>
+  <div class="example">
+    <p><strong>How to use it.</strong> Every figure opens on an example from the lecture slides: the medical test, the packet routed through Lahore, the seven AI&nbsp;501 students, the ten cordless phones, the website hits, the light sensor and the cat classifier. Read the number the slides give, then move a slider and predict what will happen before you look.</p>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#regularity">1 · Relative frequency</a><a href="#bayes">2 · Bayes with a crowd</a><a href="#discrete">3 · Binomial &amp; Poisson</a><a href="#density">4 · Density as area</a><a href="#means">5 · Sample means</a><a href="#entropy">6 · Entropy &amp; KL</a>
+  </nav>
+</header>
+
+<!-- 1 STATISTICAL REGULARITY -->
+<section id="regularity">
+  <div class="sec-head"><span class="sec-no">1</span><h2>Probability is where the relative frequency settles</h2><span class="where">Notes §1.1 · Figure 1</span></div>
+  <div class="recap">
+    <p>Repeat an experiment \(n\) times and let \(N_n(H)\) count how often heads came up. The relative frequency is \(f_n(H)=N_n(H)/n\). As \(n\) grows it stops jumping about and settles on one number. That behaviour is called statistical regularity, and the limit is the probability:</p>
+    \[P(H)=\lim_{n\to\infty}\frac{N_n(H)}{n}.\]
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> Press <em>Toss 1</em> a few times and watch the line jump. Then press <em>Run</em> and watch it calm down.</p>
+    <div class="plot" id="pReg"><canvas height="300"></canvas><span class="xl">number of tosses \(n\) (log scale)</span><span class="yl">\(f_n(H)\)</span></div>
+    <div class="controls">
+      <div class="ctl"><label for="sP">true \(P(H)\) of the coin <output id="sPo"></output></label><input id="sP" type="range" min="0.05" max="0.95" step="0.05" value="0.5"></div>
+      <div class="row"><button id="sT1">Toss 1</button><button id="sT100">Toss 100</button><button id="sRun" class="primary">Run</button><button id="sReset">Reset</button></div>
+    </div>
+    <div class="readout" id="sRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>After ten tosses the frequency can easily be \(0.3\) or \(0.7\), as in the slides' example of 6 heads in 10 tosses. One short run tells you little.</li>
+    <li>The axis is logarithmic: each step to the right is ten times more tosses. The wobble shrinks roughly like \(1/\sqrt n\), so ten times the accuracy costs a hundred times the tosses.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> A probability is a long-run relative frequency; the axioms are the rules that relative frequencies already obey.</p>
+  <details><summary>Check yourself</summary>
+    <p>A coin gives 6 heads in the first 10 tosses. Does that show \(P(H)=0.6\)? Reset, toss 10 a few times with \(P(H)=0.5\), and see how often you get 6 or more.</p>
+    <p><em>Answer.</em> No. A fair coin gives 6 or more heads in 10 tosses with probability \(386/1024\approx0.377\), which is the same number as the cordless-phone example in Section 3. Only the limit is the probability.</p>
+  </details>
+</section>
+
+<!-- 2 BAYES -->
+<section id="bayes">
+  <div class="sec-head"><span class="sec-no">2</span><h2>Bayes' rule is counting inside a smaller crowd</h2><span class="where">Notes §4 · Figure 3</span></div>
+  <div class="recap">
+    <p>Split everyone by the cause \(B\) (has the disease or not), then by the effect \(A\) (tests positive or not). The law of total probability adds the two ways of getting the effect, and Bayes' rule asks what share of them came from the cause:</p>
+    \[P(A)=P(A\mid B)P(B)+P(A\mid B^c)P(B^c)\]
+    \[P(B\mid A)=\frac{P(A\mid B)\,P(B)}{P(A)}.\]
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> The square is a crowd of 10,000, one small cell each. Guess \(P(\text{disease}\mid +)\) before reading it, then raise the prevalence slider.</p>
+    <div class="row" role="group" aria-label="Choose an example"><span class="lab">Slides' examples:</span>
+      <button class="chip" data-b="med" aria-pressed="true">Medical test</button><button class="chip" data-b="pkt" aria-pressed="false">Packet through Lahore</button>
+    </div>
+    <div class="plot" id="pBay"><canvas height="300"></canvas></div>
+    <div class="legend">
+      <div><span class="sw" style="background:var(--trail)"></span><span id="lg1"></span><b id="lc1"></b></div>
+      <div><span class="sw" style="background:var(--gold)"></span><span id="lg2"></span><b id="lc2"></b></div>
+      <div><span class="sw" style="background:var(--accent)"></span><span id="lg3"></span><b id="lc3"></b></div>
+      <div><span class="sw" style="background:var(--soft)"></span><span id="lg4"></span><b id="lc4"></b></div>
+    </div>
+    <div>
+      <div class="stackcap" id="stCap"></div>
+      <div class="stack" aria-hidden="true"><span id="stA" style="background:var(--trail)"></span><span id="stB" style="background:var(--accent)"></span></div>
+    </div>
+    <div class="controls">
+      <div class="ctl"><label for="bPrev"><span id="bl1"></span> <output id="bPrevO"></output></label><input id="bPrev" type="range" min="0.001" max="0.99" step="0.001" value="0.01"></div>
+      <div class="ctl"><label for="bSens"><span id="bl2"></span> <output id="bSensO"></output></label><input id="bSens" type="range" min="0" max="1" step="0.01" value="0.95"></div>
+      <div class="ctl"><label for="bFpr"><span id="bl3"></span> <output id="bFprO"></output></label><input id="bFpr" type="range" min="0" max="1" step="0.01" value="0.05"></div>
+    </div>
+    <div class="readout" id="bRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>In the medical example the orange cells (sick and positive) are almost all of the thin left strip, yet the blue cells (healthy and positive) outnumber them five to one, because the healthy part of the crowd is 99 times larger.</li>
+    <li>Conditioning on a positive test throws away everyone else. The bar under the square is the new universe, and Bayes' rule is the orange share of that bar.</li>
+    <li>In the packet example, learning that the packet arrived moves \(P(L)\) only from \(0.75\) to \(8/11\approx0.73\): arriving is nearly as likely by either route, so the evidence is weak.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> The prior (base rate) matters as much as the accuracy of the test.</p>
+  <details><summary>Check yourself</summary>
+    <p>Keep the test as it is (\(0.95\) and \(0.05\)). How common must the disease be for a positive result to mean a 50% chance of disease? Predict, then find it with the slider.</p>
+    <p><em>Answer.</em> We need \(0.95\,\pi=0.05\,(1-\pi)\), so \(\pi=0.05\). At 5% prevalence the 475 true positives equal the 475 false positives.</p>
+  </details>
+</section>
+
+<!-- 3 DISCRETE -->
+<section id="discrete">
+  <div class="sec-head"><span class="sec-no">3</span><h2>Binomial and Poisson: bars you add up</h2><span class="where">Notes §6.2, §7.3 · Figures 4, 6</span></div>
+  <div class="recap">
+    <p>For a discrete random variable the pmf gives a mass to each value, and the probability of any event is the sum of the masses inside it.</p>
+    \[\text{Binomial}(n,p):\ p_X(k)=\binom nk p^k(1-p)^{n-k}\]
+    \[\text{Poisson}(\lambda):\ p_X(k)=\frac{\lambda^k e^{-\lambda}}{k!}.\]
+    <p>The binomial counts successes in \(n\) independent trials. The Poisson counts events in a fixed interval, and it is what the binomial turns into when \(n\) is large, \(p\) is small and \(\lambda=np\) stays fixed.</p>
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> Pick an example from the slides, then drag the threshold \(k\): the orange bars are \(P(X\ge k)\).</p>
+    <div class="row" role="group" aria-label="Choose a distribution">
+      <button class="chip" data-d="bin" aria-pressed="true">Binomial</button><button class="chip" data-d="poi" aria-pressed="false">Poisson</button>
+    </div>
+    <div class="row"><span class="lab">Slides' examples:</span>
+      <button data-pre="ai">7 students, \(p=0.7\)</button><button data-pre="ph">10 phones</button><button data-pre="web">Website, \(\lambda=2\)</button><button data-pre="sen">Sensor, \(\lambda=10\)</button><button data-pre="rare">\(n=100,\ p=0.03\)</button>
+    </div>
+    <div class="plot" id="pDis"><canvas height="320"></canvas><span class="xl">\(k\)</span><span class="yl">\(p_X(k)\)</span></div>
+    <div class="controls">
+      <div class="ctl" id="dNc"><label for="dN">trials \(n\) <output id="dNo"></output></label><input id="dN" type="range" min="1" max="200" step="1" value="7"></div>
+      <div class="ctl" id="dPc"><label for="dP">success probability \(p\) <output id="dPo"></output></label><input id="dP" type="range" min="0.01" max="0.99" step="0.01" value="0.7"></div>
+      <div class="ctl" id="dLc"><label for="dL">rate \(\lambda\) <output id="dLo"></output></label><input id="dL" type="range" min="0.5" max="30" step="0.5" value="2"></div>
+      <div class="ctl"><label for="dK">threshold \(k\) <output id="dKo"></output></label><input id="dK" type="range" min="0" max="7" step="1" value="4"></div>
+      <label class="check" id="dOc"><input id="dO" type="checkbox"> <span>overlay Poisson(\(np\)) as green dots</span></label>
+    </div>
+    <div class="readout" id="dRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>Seven students with \(p=0.7\): the bar at \(k=4\) is \(0.227\), and the tallest bar is at \(k=5\), next to the mean \(np=4.9\).</li>
+    <li>"At least one" and "more than 15" are easier through the complement: \(P(X\ge1)=1-p_X(0)\). The website example gives \(1-e^{-2}\approx0.865\), and the sensor example gives a false alarm about 5% of the time.</li>
+    <li>Press \(n=100,\ p=0.03\) and tick the overlay: the green Poisson(3) dots sit on top of the binomial bars. Now raise \(p\) and watch them separate.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> Once you know which pmf a problem follows, every question about it is a sum of bars.</p>
+  <details><summary>Check yourself</summary>
+    <p>Ten neighbours each use their phone with probability \(\tfrac12\). Without the figure: is \(P(X\ge6)\) equal to \(\tfrac12\)? Then press <em>10 phones</em>.</p>
+    <p><em>Answer.</em> No. By symmetry \(P(X\ge6)=P(X\le4)\), and the two together leave out \(p_X(5)=252/1024\). So \(P(X\ge6)=\tfrac12\bigl(1-\tfrac{252}{1024}\bigr)=\tfrac{386}{1024}\approx0.377\).</p>
+  </details>
+</section>
+
+<!-- 4 DENSITY -->
+<section id="density">
+  <div class="sec-head"><span class="sec-no">4</span><h2>For a continuous variable, probability is area</h2><span class="where">Notes §9 · Figures 7, 8</span></div>
+  <div class="recap">
+    <p>A continuous random variable has \(P(X=x)=0\) for every single value. Probability lives on intervals: it is the area under the pdf \(f_X\), and the CDF \(F_X(x)=P(X\le x)\) keeps the running total of that area.</p>
+    \[P(a&lt;X&lt;b)=\int_a^b f_X(x)\,dx=F_X(b)-F_X(a).\]
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> Drag the two handles on the upper plot (or use the sliders). The shaded area and the height gained by the CDF below are the same number.</p>
+    <div class="row" role="group" aria-label="Choose a distribution">
+      <button class="chip" data-c="gauss" aria-pressed="true">Gaussian</button><button class="chip" data-c="unif" aria-pressed="false">Uniform</button><button class="chip" data-c="exp" aria-pressed="false">Exponential</button><button class="chip" data-c="lap" aria-pressed="false">Laplace</button><button class="chip" data-c="cau" aria-pressed="false">Cauchy</button>
+    </div>
+    <div class="row" id="cQuick"><span class="lab">Set the interval to:</span>
+      <button data-sig="1">\(m\pm\sigma\)</button><button data-sig="2">\(m\pm2\sigma\)</button><button data-sig="3">\(m\pm3\sigma\)</button>
+    </div>
+    <div class="row" id="cEx"><span class="lab">Slides' example:</span><button id="cEx44">Example 4.4: \(-3\le X\le-2\) or \(0\le X\le3\)</button></div>
+    <div class="plot" id="pPdf"><canvas height="270"></canvas><span class="xl">\(x\)</span><span class="yl">pdf \(f_X(x)\)</span></div>
+    <div class="plot" id="pCdf"><canvas height="190"></canvas><span class="xl">\(x\)</span><span class="yl">CDF \(F_X(x)\)</span></div>
+    <div class="controls">
+      <div class="ctl"><label for="cP1"><span id="cP1l"></span> <output id="cP1o"></output></label><input id="cP1" type="range"></div>
+      <div class="ctl" id="cP2c"><label for="cP2"><span id="cP2l"></span> <output id="cP2o"></output></label><input id="cP2" type="range"></div>
+      <div class="ctl"><label for="cA">left end \(a\) <output id="cAo"></output></label><input id="cA" type="range" min="-6" max="6" step="0.05" value="-1"></div>
+      <div class="ctl"><label for="cB">right end \(b\) <output id="cBo"></output></label><input id="cB" type="range" min="-6" max="6" step="0.05" value="1"></div>
+    </div>
+    <div class="readout" id="cRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>Gaussian: one, two and three standard deviations around the mean hold about 68%, 95% and 99.7% of the area, whatever \(m\) and \(\sigma\) are. That is standardisation at work.</li>
+    <li>Squeeze \(a\) and \(b\) together: the area goes to zero. That is why \(P(X=x)=0\), and why including or leaving out an endpoint changes nothing.</li>
+    <li>Choose Uniform and make it narrower than 1: the pdf rises above 1. A density is probability per unit length, not a probability.</li>
+    <li>Choose Cauchy with the interval \(\pm3\lambda\): about 20% of the area is still outside. Those heavy tails are the subject of the next section.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> Read a pmf by its heights and a pdf by its areas.</p>
+  <details><summary>Check yourself</summary>
+    <p>The phase \(\Theta\) is uniform on \([-\pi,\pi]\) (Example 4.1 in the slides). Without integrating, find \(P(\Theta\le0)\) and \(P(\Theta\le-\pi/2)\).</p>
+    <p><em>Answer.</em> For a uniform variable, probability is length over total length: \(\pi/2\pi=\tfrac12\) and \((\pi/2)/2\pi=\tfrac14\). Choose Uniform with left end \(-3.1\), width \(6\) to see nearly the same picture.</p>
+  </details>
+</section>
+
+<!-- 5 SAMPLE MEANS -->
+<section id="means">
+  <div class="sec-head"><span class="sec-no">5</span><h2>Averages that settle, and one that never does</h2><span class="where">Notes §10.6 · Figure 10</span></div>
+  <div class="recap">
+    <p>The expectation is the long-run average: the sample mean \(\bar X_n=\tfrac1n\sum_{i=1}^{n}X_i\) settles on \(\mathbb E[X]\). That only works when the expectation exists, which needs \(\mathbb E|X|<\infty\). For the Cauchy density the tails fall only like \(1/x^2\), and</p>
+    \[\mathbb E|X|=\int_{-\infty}^{\infty}\frac{|x|/\pi}{1+x^2}\,dx=\infty .\]
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> Press <em>New samples</em> several times. The blue line always ends near 0; see what the orange one does.</p>
+    <div class="plot" id="pMean"><canvas height="320"></canvas><span class="xl">number of samples \(n\) (log scale)</span><span class="yl">sample mean \(\bar X_n\)</span></div>
+    <div class="row"><button id="mNew" class="primary">New samples</button><button id="mRun">Replay</button>
+      <span class="cap"><span class="key" style="background:var(--accent)"></span>Gaussian \(N(0,1)\)&emsp;<span class="key" style="background:var(--trail)"></span>Cauchy(1)</span></div>
+    <div class="readout" id="mRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>Both densities are bell shaped and symmetric about 0, so you might expect both averages to go to 0.</li>
+    <li>The Cauchy line makes sudden jumps. Each one is a single enormous draw (the readout shows the largest so far) that outweighs everything collected before it, however many samples there are.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> Heavy tails can break averaging: the Cauchy mean does not exist, so its sample mean never settles down.</p>
+  <details><summary>Check yourself</summary>
+    <p>The Cauchy pdf is symmetric about 0. Why is that not enough to say \(\mathbb E[X]=0\)?</p>
+    <p><em>Answer.</em> Symmetry would make the positive and negative halves cancel, but each half is infinite, and \(\infty-\infty\) is not defined. The definition requires \(\mathbb E|X|<\infty\) first.</p>
+  </details>
+</section>
+
+<!-- 6 ENTROPY -->
+<section id="entropy">
+  <div class="sec-head"><span class="sec-no">6</span><h2>Entropy, cross-entropy and KL divergence</h2><span class="where">Notes §12 · Figure 11</span></div>
+  <div class="recap">
+    <p>The surprise of an outcome is \(-\log p(x)\). All three quantities are expected surprises, and the thing to watch is which distribution the expectation is taken over:</p>
+    \[H(p)=\mathbb E_{X\sim p}\bigl[-\log p(X)\bigr]\]
+    \[H(p,q)=\mathbb E_{X\sim p}\bigl[-\log q(X)\bigr]\]
+    \[\mathrm{KL}(p\,\|\,q)=H(p,q)-H(p).\]
+    <p>Here \(p\) is the truth and \(q\) is the model. In classification \(p\) is the one-hot label and \(q\) is the softmax output.</p>
+  </div>
+  <div class="figure">
+    <p class="try"><b>Try this.</b> The figure opens on the slides' classifier with true class "cat". Move the weights; they are rescaled to add to 1.</p>
+    <div class="row"><span class="lab">Presets:</span>
+      <button data-e="cat">Slides: true class cat</button><button data-e="wrong">Confident and wrong</button><button data-e="same">\(q=p\)</button><button data-e="unif">Uniform \(p\)</button>
+    </div>
+    <div class="plot" id="pEnt"><canvas height="260"></canvas><span class="yl">probability</span></div>
+    <div class="sliders2">
+      <div id="eP"><h3><span class="key" style="background:var(--accent)"></span>truth \(p\)</h3></div>
+      <div id="eQ"><h3><span class="key" style="background:var(--trail)"></span>model \(q\)</h3></div>
+    </div>
+    <div class="row" role="group" aria-label="Units"><span class="lab">Units:</span>
+      <button class="chip" data-u="nat" aria-pressed="true">nats (\(\ln\))</button><button class="chip" data-u="bit" aria-pressed="false">bits (\(\log_2\))</button>
+    </div>
+    <div class="readout" id="eRead"></div>
+  </div>
+  <div class="notice"><h3>What to notice</h3><ul>
+    <li>With a one-hot \(p\), \(H(p)=0\) and the cross-entropy is just \(-\ln q(\text{true class})=-\ln 0.62\approx0.48\). That is the classification loss.</li>
+    <li>\(\mathrm{KL}(p\,\|\,q)\) and \(\mathrm{KL}(q\,\|\,p)\) are different numbers: one averages over \(p\), the other over \(q\). If \(q\) puts weight where \(p\) has none, \(\mathrm{KL}(q\,\|\,p)\) is infinite.</li>
+    <li>However you set the sliders, neither KL goes below zero, and both are zero only when \(q=p\). That is Jensen's inequality.</li></ul></div>
+  <p class="take"><strong>Takeaway.</strong> Always ask: expectation with respect to which distribution?</p>
+  <details><summary>Check yourself</summary>
+    <p>Switch to bits and press <em>Uniform \(p\)</em>. What is \(H(p)\), and why?</p>
+    <p><em>Answer.</em> \(H(p)=\log_2 4=2\) bits: four equally likely classes take two yes/no questions to pin down. A fair coin is the same idea with two outcomes, which gives 1 bit.</p>
+  </details>
+</section>
+
+<footer>Companion to <em>Revision Notes 12: Probability, from Counting a Crowd to Measuring Surprise</em>, AI 501 Mathematics for Artificial Intelligence, Fall 2026. Everything on this page is computed live in your browser.</footer>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+"use strict";
+const $ = id => document.getElementById(id);
+const DELIMS=[{left:"\\[",right:"\\]",display:true},{left:"\\(",right:"\\)",display:false}];
+renderMathInElement(document.body,{delimiters:DELIMS,throwOnError:false});
+const tex=(el,s,display=false)=>katex.render(s,el,{displayMode:display,throwOnError:false});
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// ---------- theme colours ----------
+let C={};
+const readC=()=>{const cs=getComputedStyle(document.documentElement);["bg","paper","ink","muted","rule","soft","accent","accent-soft","trail","good","bad","gold","bar","trail-soft"].forEach(k=>C[k]=cs.getPropertyValue("--"+k).trim());};
+readC();
+
+// ---------- number formatting in LaTeX style ----------
+function n2(v,d=2){ if(Number.isNaN(v)) return "\\text{undefined}"; if(!Number.isFinite(v)) return v<0?"-\\infty":"\\infty"; const s=v.toFixed(d); return s==="-0"+(d?"."+"0".repeat(d):"")?(0).toFixed(d):s; }
+const cnt=v=>{const r=Math.round(v);const s=Math.abs(v-r)<1e-6?String(r):v.toFixed(1);return s.replace(/\B(?=(\d{3})+(?!\d))/g,",");};
+const cntT=v=>cnt(v).replace(/,/g,"{,}");
+const tick=v=>(Math.round(v*100)/100).toString().replace("-","−");
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+function lcg(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+let rnd=lcg(12);                       // seeded so the page opens the same way each time
+
+// ---------- plot helper ----------
+class Plot{
+  constructor(id,xr,yr,m={l:44,r:30,t:26,b:30}){this.wrap=$(id);this.cv=this.wrap.querySelector("canvas");this.h=+this.cv.getAttribute("height");this.xr=xr;this.yr=yr;this.m=m;}
+  size(){const dpr=window.devicePixelRatio||1;this.w=this.wrap.clientWidth;this.cv.style.height=this.h+"px";
+    const W=Math.round(this.w*dpr),H=Math.round(this.h*dpr);if(this.cv.width!==W||this.cv.height!==H){this.cv.width=W;this.cv.height=H;}
+    this.ctx=this.cv.getContext("2d");this.ctx.setTransform(dpr,0,0,dpr,0,0);return this;}
+  X(x){const{l,r}=this.m;return l+(x-this.xr[0])/(this.xr[1]-this.xr[0])*(this.w-l-r);}
+  Y(y){const{t,b}=this.m;return this.h-b-(y-this.yr[0])/(this.yr[1]-this.yr[0])*(this.h-t-b);}
+  iX(px){const{l,r}=this.m;return this.xr[0]+(px-l)/(this.w-l-r)*(this.xr[1]-this.xr[0]);}
+  clear(){const c=this.ctx;c.fillStyle=C.paper;c.fillRect(0,0,this.w,this.h);}
+  clip(fn){const c=this.ctx,{l,r,t,b}=this.m;c.save();c.beginPath();c.rect(l,t,this.w-l-r,this.h-t-b);c.clip();fn(c);c.restore();}
+  axes(xt,yt,opt={}){const c=this.ctx,{l,r,t,b}=this.m;
+    c.lineWidth=1;c.strokeStyle=C.rule;
+    if(opt.gridx!==false)xt.forEach(v=>{c.beginPath();c.moveTo(this.X(v)+.5,t);c.lineTo(this.X(v)+.5,this.h-b);c.stroke();});
+    yt.forEach(v=>{c.beginPath();c.moveTo(l,this.Y(v)+.5);c.lineTo(this.w-r,this.Y(v)+.5);c.stroke();});
+    c.strokeStyle=C.muted;c.globalAlpha=.6;c.strokeRect(l+.5,t+.5,this.w-l-r-1,this.h-t-b-1);c.globalAlpha=1;
+    c.fillStyle=C.muted;c.font="13px KaTeX_Main, 'Times New Roman', serif";
+    c.textAlign="center";c.textBaseline="top";xt.forEach(v=>c.fillText(opt.xf?opt.xf(v):tick(v),this.X(v),this.h-b+5));
+    c.textAlign="right";c.textBaseline="middle";yt.forEach(v=>c.fillText(opt.yf?opt.yf(v):tick(v),l-6,this.Y(v)));}
+  curve(f,color,width=2,dash=null){this.clip(c=>{c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash||[]);c.beginPath();let pen=false;
+    for(let px=this.m.l;px<=this.w-this.m.r;px+=1){const y=f(this.iX(px));if(!Number.isFinite(y)){pen=false;continue;}const py=this.Y(y);pen?c.lineTo(px,py):c.moveTo(px,py);pen=true;}c.stroke();c.setLineDash([]);});}
+  path(pts,color,width=2){this.clip(c=>{c.strokeStyle=color;c.lineWidth=width;c.lineJoin="round";c.beginPath();pts.forEach((p,i)=>{const X=this.X(p[0]),Y=this.Y(clamp(p[1],this.yr[0]-9*(this.yr[1]-this.yr[0]),this.yr[1]+9*(this.yr[1]-this.yr[0])));i?c.lineTo(X,Y):c.moveTo(X,Y);});c.stroke();});}
+  hline(y,color,dash=[6,4]){this.clip(c=>{c.strokeStyle=color;c.lineWidth=1.4;c.setLineDash(dash);c.beginPath();c.moveTo(this.m.l,this.Y(y));c.lineTo(this.w-this.m.r,this.Y(y));c.stroke();c.setLineDash([]);});}
+  bar(x,h,color,wf=.8,stroke=null){const c=this.ctx,bw=(this.X(1)-this.X(0))*wf,x0=this.X(x)-bw/2,y0=this.Y(h),y1=this.Y(0);c.fillStyle=color;c.fillRect(x0,y0,bw,y1-y0);if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.strokeRect(x0+1,y0+1,bw-2,Math.max(0,y1-y0-1));}}
+  dot(x,y,color,r=4.5){const c=this.ctx;c.fillStyle=color;c.beginPath();c.arc(this.X(x),this.Y(y),r,0,7);c.fill();}
+}
+const nice=(lo,hi,n=5)=>{const raw=(hi-lo)/n,e=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(m=>m*e).find(m=>m>=raw);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(+v.toFixed(6));return out;};
+function chips(selector,attr,onPick){document.querySelectorAll(selector).forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(selector).forEach(o=>o.setAttribute("aria-pressed",o===b?"true":"false"));onPick(b.dataset[attr]);}));}
+const pressChip=(selector,attr,val)=>document.querySelectorAll(selector).forEach(o=>o.setAttribute("aria-pressed",o.dataset[attr]===val?"true":"false"));
+const LOGT=[0,1,2,3],logF=v=>String(10**v);
+
+// =========== 1. Statistical regularity ===========
+const NMAX=5000,reg={p:.5,n:0,h:0,hist:[],timer:null};
+const pReg=new Plot("pReg",[0,Math.log10(NMAX)],[0,1],{l:44,r:30,t:26,b:48});
+function regToss(k){for(let i=0;i<k&&reg.n<NMAX;i++){reg.n++;if(rnd()<reg.p)reg.h++;reg.hist.push(reg.h/reg.n);}}
+function drawReg(){pReg.size().clear();pReg.axes(LOGT,[0,.2,.4,.6,.8,1],{xf:logF});
+  pReg.hline(reg.p,C.bad);
+  const c=pReg.ctx;c.fillStyle=C.bad;c.font="13px KaTeX_Main, serif";c.textAlign="right";c.textBaseline="bottom";c.fillText("P(H) = "+reg.p.toFixed(2),pReg.w-pReg.m.r-6,pReg.Y(reg.p)-4);
+  if(reg.n){pReg.path(reg.hist.map((f,i)=>[Math.log10(i+1),f]),C.accent,2);pReg.dot(Math.log10(reg.n),reg.hist[reg.n-1],C.accent,4.5);}
+  $("sPo").textContent=reg.p.toFixed(2);
+  if(!reg.n){tex($("sRead"),`n=0\\qquad\\text{no tosses yet}`,true);return;}
+  const f=reg.h/reg.n;
+  tex($("sRead"),`\\begin{gathered}n=${cntT(reg.n)},\\qquad N_n(H)=${cntT(reg.h)}\\\\[4pt] f_n(H)=\\frac{${cntT(reg.h)}}{${cntT(reg.n)}}=${n2(f,4)},\\qquad \\bigl|f_n(H)-P(H)\\bigr|=${n2(Math.abs(f-reg.p),4)}${reg.n>=NMAX?"\\qquad\\textsf{(limit of the plot reached)}":""}\\end{gathered}`,true);}
+function regStop(){if(reg.timer){clearInterval(reg.timer);reg.timer=null;$("sRun").textContent="Run";}}
+function regReset(){regStop();reg.n=0;reg.h=0;reg.hist=[];}
+$("sT1").onclick=()=>{regStop();regToss(1);drawReg();};
+$("sT100").onclick=()=>{regStop();regToss(100);drawReg();};
+$("sReset").onclick=()=>{regReset();drawReg();};
+$("sRun").onclick=()=>{if(reg.timer){regStop();return;}if(reg.n>=NMAX)regReset();$("sRun").textContent="Pause";
+  reg.timer=setInterval(()=>{regToss(Math.max(1,Math.ceil(reg.n*.05)));drawReg();if(reg.n>=NMAX)regStop();},reduce?160:55);};
+$("sP").addEventListener("input",e=>{regReset();reg.p=+e.target.value;drawReg();});
+
+// =========== 2. Bayes with a crowd ===========
+const CROWD=10000;
+const BAY={
+  med:{prev:.01,sens:.95,fpr:.05,cs:"D",ncs:"D^c",ef:"+",nef:"-",unit:"people",
+    l1:"prevalence \\(P(D)\\)",l2:"detection rate \\(P(+\\mid D)\\)",l3:"false-positive rate \\(P(+\\mid D^c)\\)",
+    g:["sick, tests positive","sick, tests negative","healthy, tests positive","healthy, tests negative"],cap:"Everyone who tested positive",a:"sick",b:"healthy"},
+  pkt:{prev:3/4,sens:1/3,fpr:1/4,cs:"L",ncs:"L^c",ef:"D",nef:"D^c",unit:"packets",
+    l1:"routed through Lahore \\(P(L)\\)",l2:"dropped via Lahore \\(P(D\\mid L)\\)",l3:"dropped otherwise \\(P(D\\mid L^c)\\)",
+    g:["via Lahore, dropped","via Lahore, arrived","other route, dropped","other route, arrived"],cap:"Every packet that was dropped",a:"via Lahore",b:"other route"}};
+const bay={key:"med",prev:0,sens:0,fpr:0};
+const pBay=new Plot("pBay",[0,1],[0,1],{l:8,r:8,t:8,b:8});
+function bayLoad(key){const B=BAY[key];bay.key=key;bay.prev=B.prev;bay.sens=B.sens;bay.fpr=B.fpr;
+  $("bPrev").value=B.prev;$("bSens").value=B.sens;$("bFpr").value=B.fpr;
+  ["bl1","bl2","bl3"].forEach((id,i)=>{$(id).textContent=B["l"+(i+1)];renderMathInElement($(id),{delimiters:DELIMS});});
+  B.g.forEach((s,i)=>$("lg"+(i+1)).textContent=s);}
+function drawBay(){const B=BAY[bay.key],{prev,sens,fpr}=bay,P=pBay.size();P.clear();
+  const c=P.ctx,x0=P.X(0),x1=P.X(prev),x2=P.X(1),yT=P.Y(1),yB=P.Y(0);
+  const rect=(xa,xb,ya,yb,col)=>{c.fillStyle=col;c.fillRect(xa,ya,xb-xa,yb-ya);};
+  rect(x0,x1,yT,P.Y(1-sens),C.trail);rect(x0,x1,P.Y(1-sens),yB,C.gold);
+  rect(x1,x2,yT,P.Y(1-fpr),C.accent);rect(x1,x2,P.Y(1-fpr),yB,C.soft);
+  // one cell per member of the crowd: 100 columns by 100 rows
+  c.strokeStyle=C.paper;c.lineWidth=1;c.globalAlpha=.55;c.beginPath();
+  for(let i=1;i<100;i++){const x=Math.round(P.X(i/100))+.5;c.moveTo(x,yT);c.lineTo(x,yB);}
+  if((yB-yT)/100>=2.5)for(let j=1;j<100;j++){const y=Math.round(P.Y(j/100))+.5;c.moveTo(x0,y);c.lineTo(x2,y);}
+  c.stroke();c.globalAlpha=1;c.strokeStyle=C.muted;c.strokeRect(x0+.5,yT+.5,x2-x0-1,yB-yT-1);
+  const tp=CROWD*prev*sens,fn=CROWD*prev*(1-sens),fp=CROWD*(1-prev)*fpr,tn=CROWD*(1-prev)*(1-fpr);
+  [tp,fn,fp,tn].forEach((v,i)=>$("lc"+(i+1)).textContent=cnt(v));
+  const pe=tp+fp,post=tp/pe,postN=fn/(fn+tn);
+  $("stCap").textContent=`${B.cap}: ${cnt(pe)} of ${cnt(CROWD)} ${B.unit}`;
+  $("stA").style.flex=`${tp} 1 0`;$("stB").style.flex=`${fp} 1 0`;
+  $("stA").textContent=`${B.a} ${cnt(tp)}`;$("stB").textContent=`${B.b} ${cnt(fp)}`;
+  $("bPrevO").textContent=prev.toFixed(3);$("bSensO").textContent=sens.toFixed(3);$("bFprO").textContent=fpr.toFixed(3);
+  const {cs,ncs,ef,nef}=B;
+  tex($("bRead"),`\\begin{aligned}
+    P(${ef})&=${n2(sens,3)}\\times${n2(prev,3)}+${n2(fpr,3)}\\times${n2(1-prev,3)}=${n2(pe/CROWD,4)}\\\\[4pt]
+    P(${cs}\\mid ${ef})&=\\frac{${cntT(tp)}}{${cntT(tp)}+${cntT(fp)}}={\\color{${C.trail}}${n2(post,3)}}\\quad\\text{(was }${n2(prev,3)}\\text{)}\\\\[4pt]
+    P(${cs}\\mid ${nef})&=\\frac{${cntT(fn)}}{${cntT(fn)}+${cntT(tn)}}=${n2(postN,4)}
+  \\end{aligned}`,true);}
+chips("[data-b]","b",k=>{bayLoad(k);drawBay();});
+[["bPrev","prev"],["bSens","sens"],["bFpr","fpr"]].forEach(([id,f])=>$(id).addEventListener("input",e=>{bay[f]=+e.target.value;drawBay();}));
+
+// =========== 3. Binomial and Poisson ===========
+const LF=[0];for(let i=1;i<=600;i++)LF.push(LF[i-1]+Math.log(i));
+const binPmf=(n,p,k)=>(k<0||k>n)?0:Math.exp(LF[n]-LF[k]-LF[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p));
+const poiPmf=(l,k)=>k<0?0:Math.exp(k*Math.log(l)-l-LF[k]);
+const dis={kind:"bin",n:7,p:.7,lam:2,k:4,over:false};
+const pDis=new Plot("pDis",[-.7,7.7],[0,.35]);
+const PRE={ai:{kind:"bin",n:7,p:.7,k:4},ph:{kind:"bin",n:10,p:.5,k:6},web:{kind:"poi",lam:2,k:1},sen:{kind:"poi",lam:10,k:16},rare:{kind:"bin",n:100,p:.03,k:3,over:true}};
+function disSync(){$("dN").value=dis.n;$("dP").value=dis.p;$("dL").value=dis.lam;$("dO").checked=dis.over;pressChip("[data-d]","d",dis.kind);
+  const bin=dis.kind==="bin";$("dNc").hidden=!bin;$("dPc").hidden=!bin;$("dOc").hidden=!bin;$("dLc").hidden=bin;$("dOc").style.display=bin?"":"none";}
+function drawDis(){const bin=dis.kind==="bin",{n,p,lam}=dis,mean=bin?n*p:lam,vr=bin?n*p*(1-p):lam;
+  const pm=bin?k=>binPmf(n,p,k):k=>poiPmf(lam,k);
+  let hi=Math.ceil(mean+5*Math.sqrt(vr)+3);if(bin)hi=Math.min(n,hi);hi=Math.max(hi,4);if(bin&&n<4)hi=n;
+  dis.k=clamp(dis.k,0,hi);$("dK").max=hi;$("dK").value=dis.k;
+  const ps=[];let top=0;for(let k=0;k<=hi;k++){ps.push(pm(k));top=Math.max(top,ps[k]);}
+  const ov=bin&&dis.over?ps.map((_,k)=>poiPmf(n*p,k)):null;if(ov)top=Math.max(top,...ov);
+  pDis.xr=[-.7,hi+.7];pDis.yr=[0,top*1.18];pDis.size().clear();
+  const st=Math.ceil((hi+1)/(pDis.w<480?8:14)),xt=[];for(let k=0;k<=hi;k+=st)xt.push(k);
+  pDis.axes(xt,nice(0,top*1.18,4),{gridx:false});
+  ps.forEach((v,k)=>pDis.bar(k,v,k>=dis.k?C.trail:C.bar,.78,k===dis.k?C.ink:null));
+  if(ov){pDis.path(ov.map((v,k)=>[k,v]),C.good,1.5);ov.forEach((v,k)=>pDis.dot(k,v,C.good,3.2));}
+  // mean marker
+  pDis.clip(c=>{c.strokeStyle=C.muted;c.setLineDash([4,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(pDis.X(mean),pDis.m.t);c.lineTo(pDis.X(mean),pDis.h-pDis.m.b);c.stroke();c.setLineDash([]);
+    c.fillStyle=C.muted;c.font="13px KaTeX_Main, serif";c.textAlign=pDis.X(mean)>pDis.w*.7?"right":"left";c.textBaseline="top";c.fillText("mean",pDis.X(mean)+(pDis.X(mean)>pDis.w*.7?-5:5),pDis.m.t+3);});
+  let below=0;for(let j=0;j<dis.k;j++)below+=pm(j);const tail=Math.max(0,1-below);
+  $("dNo").textContent=n;$("dPo").textContent=p.toFixed(2);$("dLo").textContent=lam.toFixed(1);$("dKo").textContent=dis.k;
+  const name=bin?`X\\sim\\text{Binomial}(${n},\\,${n2(p)})`:`X\\sim\\text{Poisson}(${n2(lam,1)})`;
+  const mv=bin?`\\mathbb E[X]=np=${n2(mean)},\\quad \\operatorname{var}(X)=np(1-p)=${n2(vr)}`:`\\mathbb E[X]=\\lambda=${n2(mean)},\\quad \\operatorname{var}(X)=\\lambda=${n2(vr)}`;
+  const gt=dis.k>0?`=P(X>${dis.k-1})`:"";
+  tex($("dRead"),`\\begin{gathered}${name}:\\qquad ${mv}\\\\[4pt]
+    P(X=${dis.k})=${n2(ps[dis.k],3)},\\qquad {\\color{${C.trail}}P(X\\ge ${dis.k})}${gt}=1-\\sum_{j<${dis.k}}p_X(j)={\\color{${C.trail}}${n2(tail,3)}}${ov?`\\\\[4pt]{\\color{${C.good}}\\text{Poisson}(${n2(n*p)})\\text{ gives }P(X=${dis.k})\\approx ${n2(ov[dis.k],3)}}`:""}\\end{gathered}`,true);}
+chips("[data-d]","d",k=>{dis.kind=k;if(k==="poi")dis.over=false;disSync();drawDis();});
+document.querySelectorAll("[data-pre]").forEach(b=>b.addEventListener("click",()=>{Object.assign(dis,{over:false},PRE[b.dataset.pre]);disSync();drawDis();}));
+$("dN").addEventListener("input",e=>{dis.n=+e.target.value;drawDis();});
+$("dP").addEventListener("input",e=>{dis.p=+e.target.value;drawDis();});
+$("dL").addEventListener("input",e=>{dis.lam=+e.target.value;drawDis();});
+$("dK").addEventListener("input",e=>{dis.k=+e.target.value;drawDis();});
+$("dO").addEventListener("change",e=>{dis.over=e.target.checked;drawDis();});
+
+// =========== 4. Density as area ===========
+function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x));}
+const CD={
+  gauss:{ps:[{l:"centre \\(m\\)",min:-3,max:3,step:.1,v:0},{l:"standard deviation \\(\\sigma\\)",min:.3,max:3,step:.05,v:1}],
+    pdf:(x,m,s)=>Math.exp(-.5*((x-m)/s)**2)/(s*Math.sqrt(2*Math.PI)),cdf:(x,m,s)=>.5*(1+erf((x-m)/(s*Math.SQRT2))),
+    name:(m,s)=>`N(${n2(m,1)},\\,${n2(s)}^2)`,mv:(m,s)=>[n2(m),n2(s*s)]},
+  unif:{ps:[{l:"left end of the support",min:-5,max:3,step:.1,v:-1},{l:"width \\(b-a\\) of the support",min:.4,max:8,step:.1,v:2}],
+    pdf:(x,a,w)=>x>=a&&x<=a+w?1/w:0,cdf:(x,a,w)=>clamp((x-a)/w,0,1),
+    name:(a,w)=>`\\text{uniform}[${n2(a,1)},\\,${n2(a+w,1)}]`,mv:(a,w)=>[n2(a+w/2),n2(w*w/12,3)]},
+  exp:{ps:[{l:"rate \\(\\lambda\\)",min:.2,max:3,step:.05,v:1}],
+    pdf:(x,l)=>x<0?0:l*Math.exp(-l*x),cdf:(x,l)=>x<0?0:1-Math.exp(-l*x),
+    name:l=>`\\exp(${n2(l)})`,mv:l=>[n2(1/l),n2(1/(l*l))]},
+  lap:{ps:[{l:"parameter \\(\\lambda\\)",min:.2,max:3,step:.05,v:1}],
+    pdf:(x,l)=>.5*l*Math.exp(-l*Math.abs(x)),cdf:(x,l)=>x<0?.5*Math.exp(l*x):1-.5*Math.exp(-l*x),
+    name:l=>`\\text{Laplace}(${n2(l)})`,mv:l=>[n2(0),n2(2/(l*l))]},
+  cau:{ps:[{l:"parameter \\(\\lambda\\)",min:.2,max:3,step:.05,v:1}],
+    pdf:(x,l)=>(l/Math.PI)/(l*l+x*x),cdf:(x,l)=>.5+Math.atan(x/l)/Math.PI,
+    name:l=>`\\text{Cauchy}(${n2(l)})`,mv:()=>["\\text{does not exist}","\\text{does not exist}"]}};
+const con={key:"gauss",a:-1,b:1,extra:null,drag:null};
+const pPdf=new Plot("pPdf",[-6,6],[0,.5]),pCdf=new Plot("pCdf",[-6,6],[0,1],{l:44,r:30,t:26,b:30});
+const cPar=()=>[+$("cP1").value,+$("cP2").value];
+function conLoad(key,vals){con.key=key;con.extra=null;const D=CD[key];pressChip("[data-c]","c",key);
+  [1,2].forEach(i=>{const s=D.ps[i-1],el=$("cP"+i);if(!s){$("cP2c").hidden=true;return;}if(i===2)$("cP2c").hidden=false;
+    el.min=s.min;el.max=s.max;el.step=s.step;el.value=vals?vals[i-1]:s.v;$("cP"+i+"l").textContent=s.l;renderMathInElement($("cP"+i+"l"),{delimiters:DELIMS});});
+  $("cQuick").hidden=key!=="gauss";$("cQuick").style.display=key==="gauss"?"":"none";}
+function drawCon(){const D=CD[con.key],pr=cPar(),f=x=>D.pdf(x,...pr),F=x=>D.cdf(x,...pr);
+  const a=Math.min(con.a,con.b),b=Math.max(con.a,con.b);
+  let top=0;for(let x=-6;x<=6;x+=.01)top=Math.max(top,f(x));top=Math.max(top*1.18,.3);
+  pPdf.yr=[0,top];pPdf.size().clear();
+  const shade=(lo,hi)=>pPdf.clip(c=>{c.fillStyle=C["trail-soft"];c.beginPath();c.moveTo(pPdf.X(lo),pPdf.Y(0));for(let px=pPdf.X(lo);px<=pPdf.X(hi);px+=1)c.lineTo(px,pPdf.Y(f(pPdf.iX(px))));c.lineTo(pPdf.X(hi),pPdf.Y(f(hi)));c.lineTo(pPdf.X(hi),pPdf.Y(0));c.closePath();c.fill();});
+  pPdf.axes([-6,-4,-2,0,2,4,6],nice(0,top,4));
+  if(con.extra)shade(con.extra[0],con.extra[1]);shade(a,b);
+  // step-safe drawing for the uniform: sample finely
+  pPdf.curve(f,C.accent,2.4);
+  pPdf.clip(c=>{[a,b].forEach(v=>{c.strokeStyle=C.trail;c.lineWidth=2;c.beginPath();c.moveTo(pPdf.X(v),pPdf.Y(0));c.lineTo(pPdf.X(v),pPdf.m.t+8);c.stroke();c.fillStyle=C.trail;c.beginPath();c.arc(pPdf.X(v),pPdf.m.t+12,6,0,7);c.fill();});
+    c.fillStyle=C.trail;c.font="italic 15px KaTeX_Math, serif";c.textBaseline="middle";c.textAlign="right";c.fillText("a",pPdf.X(a)-10,pPdf.m.t+12);c.textAlign="left";c.fillText("b",pPdf.X(b)+10,pPdf.m.t+12);});
+  const Fa=F(a),Fb=F(b);
+  pCdf.size().clear();pCdf.axes([-6,-4,-2,0,2,4,6],[0,.25,.5,.75,1]);pCdf.curve(F,C.accent,2.4);
+  pCdf.clip(c=>{c.strokeStyle=C.muted;c.setLineDash([3,3]);c.lineWidth=1;[[a,Fa],[b,Fb]].forEach(([x,y])=>{c.beginPath();c.moveTo(pCdf.X(x),pCdf.Y(0));c.lineTo(pCdf.X(x),pCdf.Y(y));c.lineTo(pCdf.m.l,pCdf.Y(y));c.stroke();});c.setLineDash([]);
+    c.strokeStyle=C.trail;c.lineWidth=5;c.beginPath();c.moveTo(pCdf.m.l+3,pCdf.Y(Fa));c.lineTo(pCdf.m.l+3,pCdf.Y(Fb));c.stroke();});
+  pCdf.dot(a,Fa,C.trail,4.5);pCdf.dot(b,Fb,C.trail,4.5);
+  $("cA").value=con.a;$("cB").value=con.b;$("cAo").textContent=a.toFixed(2);$("cBo").textContent=b.toFixed(2);
+  $("cP1o").textContent=pr[0].toFixed(2);$("cP2o").textContent=pr[1].toFixed(2);
+  const area=Fb-Fa,mv=D.mv(...pr);let line;
+  if(con.extra){const e=F(con.extra[1])-F(con.extra[0]);
+    line=`P(${n2(con.extra[0])}\\le X\\le ${n2(con.extra[1])})+P(${n2(a)}\\le X\\le ${n2(b)})=${n2(e,4)}+${n2(area,4)}={\\color{${C.trail}}${n2(e+area,3)}}`;}
+  else line=`{\\color{${C.trail}}P(${n2(a)}<X<${n2(b)})}=F_X(${n2(b)})-F_X(${n2(a)})=${n2(Fb,4)}-${n2(Fa,4)}={\\color{${C.trail}}${n2(area,4)}}\\ (${n2(100*area,1)}\\%)`;
+  tex($("cRead"),`\\begin{gathered}X\\sim ${D.name(...pr)}:\\qquad \\mathbb E[X]=${mv[0]},\\quad \\operatorname{var}(X)=${mv[1]},\\quad \\max f_X=${n2(f(con.key==="unif"?pr[0]+pr[1]/2:con.key==="gauss"?pr[0]:0),3)}\\\\[4pt]${line}\\end{gathered}`,true);}
+chips("[data-c]","c",k=>{conLoad(k);drawCon();});
+["cP1","cP2"].forEach(id=>$(id).addEventListener("input",drawCon));
+$("cA").addEventListener("input",e=>{con.a=+e.target.value;con.extra=null;drawCon();});
+$("cB").addEventListener("input",e=>{con.b=+e.target.value;con.extra=null;drawCon();});
+document.querySelectorAll("[data-sig]").forEach(bn=>bn.addEventListener("click",()=>{const [m,s]=cPar(),k=+bn.dataset.sig;con.extra=null;con.a=clamp(m-k*s,-6,6);con.b=clamp(m+k*s,-6,6);drawCon();}));
+$("cEx44").onclick=()=>{conLoad("lap",[1]);con.a=0;con.b=3;con.extra=[-3,-2];drawCon();};
+(()=>{const cv=pPdf.cv,at=e=>{const r=cv.getBoundingClientRect();return clamp(Math.round(pPdf.iX(e.clientX-r.left)/.05)*.05,-6,6);};
+  cv.addEventListener("pointerdown",e=>{const x=at(e);con.drag=Math.abs(x-con.a)<=Math.abs(x-con.b)?"a":"b";con[con.drag]=x;con.extra=null;cv.setPointerCapture(e.pointerId);drawCon();});
+  cv.addEventListener("pointermove",e=>{if(con.drag){con[con.drag]=at(e);drawCon();}});
+  ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>con.drag=null));})();
+
+// =========== 5. Sample means ===========
+const mean5={g:[],c:[],big:[],shown:NMAX,timer:null};
+const pMean=new Plot("pMean",[0,Math.log10(NMAX)],[-6,6],{l:44,r:30,t:26,b:48});
+function meanSample(){let sg=0,sc=0,big=0;mean5.g=[];mean5.c=[];mean5.big=[];
+  for(let i=1;i<=NMAX;i++){const u=Math.max(rnd(),1e-12),v=rnd(),z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v),w=Math.tan(Math.PI*(rnd()-.5));
+    sg+=z;sc+=w;big=Math.max(big,Math.abs(w));mean5.g.push(sg/i);mean5.c.push(sc/i);mean5.big.push(big);}}
+function drawMean(){const n=mean5.shown;pMean.size().clear();pMean.axes(LOGT,[-6,-4,-2,0,2,4,6],{xf:logF});pMean.hline(0,C.muted,[4,4]);
+  const pts=a=>a.slice(0,n).map((v,i)=>[Math.log10(i+1),v]);
+  pMean.path(pts(mean5.c),C.trail,2);pMean.path(pts(mean5.g),C.accent,2);
+  const yc=clamp(mean5.c[n-1],-6,6);pMean.dot(Math.log10(n),mean5.g[n-1],C.accent,4);pMean.dot(Math.log10(n),yc,C.trail,4);
+  tex($("mRead"),`\\begin{gathered}n=${cntT(n)}:\\qquad {\\color{${C.accent}}\\bar X_n^{\\text{Gaussian}}=${n2(mean5.g[n-1],3)}},\\qquad {\\color{${C.trail}}\\bar X_n^{\\text{Cauchy}}=${n2(mean5.c[n-1],3)}}\\\\[4pt]\\text{largest Cauchy draw so far: }|x|=${cntT(+mean5.big[n-1].toFixed(1))}\\end{gathered}`,true);}
+function meanStop(){if(mean5.timer){clearInterval(mean5.timer);mean5.timer=null;}}
+function meanPlay(){meanStop();if(reduce){mean5.shown=NMAX;drawMean();return;}mean5.shown=1;
+  mean5.timer=setInterval(()=>{mean5.shown=Math.min(NMAX,mean5.shown+Math.max(1,Math.ceil(mean5.shown*.05)));drawMean();if(mean5.shown>=NMAX)meanStop();},45);}
+$("mNew").onclick=()=>{meanSample();meanPlay();};
+$("mRun").onclick=meanPlay;
+
+// =========== 6. Entropy, cross-entropy, KL ===========
+const CLS=["cat","dog","bird","fish"],ent={p:[100,0,0,0],q:[62,25,9,4],unit:"nat"};
+["P","Q"].forEach(s=>{const box=$("e"+s);CLS.forEach((name,i)=>{const d=document.createElement("div");d.className="ctl";
+  d.innerHTML=`<label for="e${s}${i}">${name} <output id="e${s}${i}o"></output></label><input id="e${s}${i}" type="range" min="0" max="100" step="1">`;box.appendChild(d);
+  d.querySelector("input").addEventListener("input",e=>{ent[s.toLowerCase()][i]=+e.target.value;drawEnt();});});});
+const norm=w=>{const t=w.reduce((a,b)=>a+b,0);return t>0?w.map(v=>v/t):w.map(()=>1/w.length);};
+const xlog=(a,b)=>a===0?0:(b===0?Infinity:-a*Math.log(b));      // -a log b with 0 log 0 = 0
+const pEnt=new Plot("pEnt",[-.6,3.6],[0,1.08],{l:44,r:14,t:26,b:30});
+function drawEnt(){const p=norm(ent.p),q=norm(ent.q),sc=ent.unit==="bit"?1/Math.LN2:1,u=ent.unit==="bit"?"\\text{ bits}":"\\text{ nats}";
+  pEnt.size().clear();pEnt.axes([0,1,2,3],[0,.25,.5,.75,1],{gridx:false,xf:v=>CLS[v]});
+  const c=pEnt.ctx,bw=(pEnt.X(1)-pEnt.X(0))*.34;c.font="13px KaTeX_Main, serif";c.textAlign="center";c.textBaseline="bottom";
+  CLS.forEach((_,i)=>{[[p[i],C.accent,-1],[q[i],C.trail,1]].forEach(([v,col,s])=>{const x=pEnt.X(i)+s*bw/2-bw/2+(s>0?1:-1);c.fillStyle=col;c.fillRect(x,pEnt.Y(v),bw,pEnt.Y(0)-pEnt.Y(v));c.fillStyle=C.muted;c.fillText(v.toFixed(2),x+bw/2,pEnt.Y(v)-2);});
+    $("eP"+i).value=ent.p[i];$("eQ"+i).value=ent.q[i];$("eP"+i+"o").textContent=p[i].toFixed(2);$("eQ"+i+"o").textContent=q[i].toFixed(2);});
+  const sum=f=>CLS.reduce((s,_,i)=>s+f(i),0);
+  const Hp=sum(i=>xlog(p[i],p[i]))*sc,Hq=sum(i=>xlog(q[i],q[i]))*sc,Hpq=sum(i=>xlog(p[i],q[i]))*sc,Hqp=sum(i=>xlog(q[i],p[i]))*sc;
+  const klpq=Math.max(0,Hpq-Hp),klqp=Math.max(0,Hqp-Hq),lg=ent.unit==="bit"?"\\log_2":"\\ln";
+  const same=klpq<1e-12&&klqp<1e-12;
+  tex($("eRead"),`\\begin{gathered}H(p)=${n2(Hp,3)},\\qquad H(p,q)=-\\sum_x p(x)\\,${lg}\\, q(x)=${n2(Hpq,3)}${u}\\\\[4pt]
+    {\\color{${C.accent}}\\mathrm{KL}(p\\,\\|\\,q)=H(p,q)-H(p)=${n2(klpq,3)}},\\qquad {\\color{${C.trail}}\\mathrm{KL}(q\\,\\|\\,p)=H(q,p)-H(q)=${n2(klqp,3)}}\\\\[4pt]
+    ${same?`\\color{${C.good}}\\textsf{q = p: both divergences are zero}`:`\\textsf{both are }\\ge 0\\textsf{, and they are not equal}`}\\end{gathered}`,true);}
+const EPRE={cat:{p:[100,0,0,0],q:[62,25,9,4]},wrong:{p:[100,0,0,0],q:[4,9,25,62]},same:null,unif:{p:[25,25,25,25],q:[62,25,9,4]}};
+document.querySelectorAll("[data-e]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.e;if(k==="same")ent.q=[...ent.p];else{ent.p=[...EPRE[k].p];ent.q=[...EPRE[k].q];}drawEnt();}));
+chips("[data-u]","u",k=>{ent.unit=k;drawEnt();});
+
+// =========== boot ===========
+regToss(300);bayLoad("med");disSync();conLoad("gauss");meanSample();
+function drawAll(){readC();drawReg();drawBay();drawDis();drawCon();drawMean();drawEnt();}
+drawAll();
+document.fonts&&document.fonts.ready.then(drawAll);
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawAll,150);});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawAll);
+window.__lab={reg,bay,dis,con,mean5,ent,bayLoad,drawBay,disSync,drawDis,conLoad,drawCon,drawEnt,PRE,binPmf,poiPmf,CD};
+});
+</script>
+</body>
+</html>
